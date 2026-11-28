@@ -100,21 +100,34 @@ label.lbl{display:block;font-size:12.5px;font-weight:800;color:var(--ink2);margi
 .map-grid{display:grid;grid-template-columns:minmax(0,1fr) 344px;gap:16px;align-items:start}
 @media (max-width:1000px){ .map-grid{grid-template-columns:1fr} }
 
-.office{position:relative;border-radius:26px;overflow:hidden;box-shadow:0 16px 40px rgba(120,95,70,.22);border:1px solid rgba(160,132,100,.3);
-  background:#E9DFCF; aspect-ratio:1670/942; isolation:isolate}
-.office img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;user-select:none;-webkit-user-drag:none}
+/* ---------- 3D 디오라마 무대 ---------- */
+.stage{position:relative;perspective:1150px;perspective-origin:50% 44%;--cx:0px;--cy:0px}
+.office{position:relative;border-radius:26px;overflow:hidden;
+  box-shadow:0 0 0 6px #FFFDF8, 0 0 0 8px rgba(160,132,100,.32), 0 34px 62px rgba(110,84,58,.30), 0 8px 18px rgba(110,84,58,.16);
+  border:1px solid rgba(160,132,100,.3);
+  background:#E9DFCF; aspect-ratio:1670/942; isolation:isolate;
+  transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateZ(0);
+  transform-style:preserve-3d; transition:transform .16s ease-out; will-change:transform}
+.office img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;user-select:none;-webkit-user-drag:none;
+  transform:translate3d(0,0,0) scale(1.035); transform-origin:50% 46%; will-change:transform}
+@media (prefers-reduced-motion:reduce){ .office{transition:none} }
 .office::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:26px;
   box-shadow:inset 0 0 60px rgba(120,80,40,.16), inset 0 0 0 2px rgba(255,255,255,.25);z-index:6}
-.room-tag{position:absolute;transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:5px;
-  padding:4px 10px;border-radius:999px;font-size:clamp(9.5px,1.05vw,12px);font-weight:800;letter-spacing:-.3px;color:#6B5646;
-  background:rgba(255,252,244,.94);border:1px solid rgba(170,140,105,.4);box-shadow:0 3px 9px rgba(120,95,70,.18);
-  cursor:pointer;z-index:40;transition:.15s;font-family:inherit;white-space:nowrap}
-.room-tag:hover{background:#fff;transform:translate(-50%,-50%) scale(1.06)}
-.room-tag.on{background:#FFF6D9;border-color:rgba(214,170,90,.7);box-shadow:0 4px 12px rgba(190,150,70,.3)}
+/* 방 라벨 없이 남겨 두는 투명 클릭 영역 */
+.room-zone{position:absolute;border:0;padding:0;margin:0;background:transparent;border-radius:20px;
+  cursor:pointer;z-index:2;font-family:inherit;color:transparent;font-size:0;transition:background .18s}
+.room-zone:hover{background:radial-gradient(ellipse at 50% 50%,rgba(255,250,232,.16),rgba(255,250,232,0) 72%)}
+.room-zone:focus-visible{outline:2px solid rgba(110,158,106,.75);outline-offset:2px}
 
-.char{position:absolute;transform:translate(-50%,-100%);cursor:pointer;z-index:4;height:max(14%,36px);
+.char{position:absolute;transform:translate(-50%,-100%) translate3d(var(--cx,0px),var(--cy,0px),0);cursor:pointer;z-index:4;height:max(14%,36px);
   transition:filter .2s;will-change:left,top}
-.char .body{height:100%;display:flex;align-items:flex-end;transform:scaleX(var(--dir,1));transition:transform .12s}
+/* 발밑 타원 그림자 */
+.char .sh{position:absolute;left:50%;bottom:-2%;width:74%;height:12%;transform:translateX(-50%);border-radius:50%;
+  background:radial-gradient(ellipse at 50% 45%,rgba(84,60,38,.34) 0%,rgba(84,60,38,.17) 52%,rgba(84,60,38,0) 76%);
+  pointer-events:none;filter:blur(.7px);opacity:.9;transition:opacity .3s}
+.char.seated .sh{opacity:.42;bottom:-4%}
+.char .body{height:100%;display:flex;align-items:flex-end;transform:scaleX(var(--dir,1)) scale(var(--ds,1));
+  transform-origin:50% 100%;transition:transform .22s}
 .char img{height:100%;width:auto;display:block;pointer-events:none;transform-origin:50% 100%;
   filter:drop-shadow(0 7px 5px rgba(90,66,44,.28));
   clip-path:inset(-50% -50% 0px -50%); transition:clip-path .5s cubic-bezier(.34,.9,.4,1)}
@@ -151,9 +164,7 @@ label.lbl{display:block;font-size:12.5px;font-weight:800;color:var(--ink2);margi
   font-weight:700;color:#6B5646;white-space:nowrap;box-shadow:0 6px 16px rgba(120,95,70,.18);opacity:0;transition:.2s;pointer-events:none;z-index:7}
 .char .bubble::after{content:"";position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);border:6px solid transparent;border-top-color:#fff;border-bottom:0}
 .char .bubble.show{opacity:1;transform:translateX(-50%) translateY(-10px) scale(1)}
-.hint{position:absolute;left:12px;bottom:10px;z-index:5;padding:5px 11px;border-radius:999px;font-size:clamp(9px,1vw,11px);font-weight:700;
-  color:#6B5646;background:rgba(255,252,244,.88);border:1px solid rgba(170,140,105,.35);backdrop-filter:blur(3px);pointer-events:none}
-@media (max-width:700px){ .hint{display:none} }
+
 
 /* ---------- order panel ---------- */
 .order{padding:16px}
@@ -363,9 +374,9 @@ body.locked #lock{display:grid}
   .mapbar .item{font-size:12px}
   .mapbar .note-line{display:none}
   .mapbar .sep{display:none}
-  .office{border-radius:18px}
+  .office{border-radius:18px;box-shadow:0 0 0 4px #FFFDF8, 0 0 0 6px rgba(160,132,100,.32), 0 20px 38px rgba(110,84,58,.28)}
+  .stage{perspective:900px}
   .char{height:max(13.5%,36px)}
-  .room-tag{font-size:9px;padding:3px 7px;gap:3px}
   .order{padding:14px}
   .btns{grid-template-columns:1fr 1fr}
 }
@@ -428,9 +439,10 @@ body.locked #lock{display:grid}
     </div>
 
     <div class="map-grid">
-      <div class="office" id="office">
-        <img class="bg" id="mapBg" alt="보푸리숲 오피스 맵">
-        <div class="hint">🌿 친구나 방 이름을 눌러 지시해 보세요</div>
+      <div class="stage" id="stage">
+        <div class="office" id="office">
+          <img class="bg" id="mapBg" alt="보푸리숲 오피스 맵">
+        </div>
       </div>
 
       <div class="map-side">
@@ -689,19 +701,34 @@ const ROOM = Object.fromEntries(ROOMS.map(r => [r.id, r]));
    clip: 앉았을 때 가릴 하체 비율(스프라이트 높이 기준) — 손에 든 책·수첩이 잘리지 않게 포즈별로 다르게 */
 const CH_H = 14; /* .char 높이(% of office height) */
 const CLIP_BY_POSE = { typing:.24, reading:.24, writing:.21 };
+/* 3D 깊이 원근: 뒤쪽(y 34%)에 있을수록 작고, 앞쪽(y 74%)에 있을수록 크게 */
+const DEPTH = { yMin:34, yMax:74, sMin:0.88, sMax:1.08 };
+function depthScale(y){
+  const t = Math.max(0, Math.min(1, (y - DEPTH.yMin) / (DEPTH.yMax - DEPTH.yMin)));
+  return DEPTH.sMin + t * (DEPTH.sMax - DEPTH.sMin);
+}
 const SPOTS = {
-  // 지휘실
-  'hq-desk':      { x:52.2, y:37.6, pose:'typing',  room:'hq',     node:'hC3',  via:[[58.6, 36.8],[60.4, 44.4]], seat:36.55 },
-  'hq-south':     { x:38.2, y:71.8, pose:'typing',  room:'hq',     node:'hB2',  via:[[41.4, 75.4]],              seat:72.25 },
-  // 기획실
-  'plan-desk':    { x:34.4, y:38.7, pose:'typing',  room:'plan',   node:'hL1',  via:[[31.2, 42.6]],              seat:38.90 },
-  'plan-side':    { x:30.5, y:37.9, pose:'writing', room:'plan',   node:'hL1',  via:[[28.8, 45.2]],              seat:39.30 },
-  // 창작실
-  'create-desk':  { x:34.4, y:56.7, pose:'writing', room:'create', node:'hC2',  via:[[40.2, 57.6]],              seat:59.70 },
-  'create-side':  { x:39.7, y:56.4, pose:'writing', room:'create', node:'hC2',  via:[[41.6, 56.6]],              seat:59.45 },
-  // 자료실
-  'data-main':    { x:61.9, y:56.1, pose:'typing',  room:'data',   node:'hC4',  via:[[66.4, 57.4]],              seat:58.80 },
-  'data-sub':     { x:65.1, y:39.7, pose:'typing',  room:'data',   node:'hR1',  via:[[70.0, 41.8]],              seat:39.95 },
+  // ── 10명이 각자 단독으로 앉는 10개 자리 (7책상 + 라운지 3) ──
+  // 지휘실 · 중앙 둥근 데스크
+  'hq-round':   { x:50.9, y:0, pose:'typing',  room:'hq',     node:'hC3', via:[[57.8,37.2],[60.8,41.8]],           seat:36.10 },
+  // 기획실 · 왼쪽 위 노트북 책상
+  'plan-desk':  { x:33.5, y:0, pose:'typing',  room:'plan',   node:'hL1', via:[[31.0,42.4]],                        seat:37.90 },
+  // 창작실 · 왼쪽 중간 색연필·책 책상
+  'create-desk':{ x:34.2, y:0, pose:'writing', room:'create', node:'hC2', via:[[36.9,55.2],[40.9,55.0]],             seat:57.80 },
+  // 홀 왼쪽 아래 노트북 책상
+  'hall-sw':    { x:37.3, y:0, pose:'typing',  room:'create', node:'hB1', via:[[41.6,68.6]],                        seat:71.60 },
+  // 자료실 · 오른쪽 위 노트북 책상
+  'data-sub':   { x:63.4, y:0, pose:'typing',  room:'data',   node:'hR1', via:[[66.9,42.2]],                        seat:38.70 },
+  // 자료실 · 오른쪽 중간 돋보기·노트북 책상
+  'data-main':  { x:62.2, y:0, pose:'typing',  room:'data',   node:'hR1', via:[[66.9,55.4]],                        seat:58.30 },
+  // 홀 오른쪽 아래 노트북 책상 (빨간 물병 자리)
+  'hall-se':    { x:58.2, y:0, pose:'typing',  room:'hq',     node:'hC4', via:[[61.2,70.2],[66.2,71.6]],             seat:73.40 },
+  // 라운지 · 초록 소파 (하체 가림 없음)
+  'lounge-sofa':{ x:81.6, y:47.40, pose:'reading', room:'lounge', node:'lg1', via:[[78.2,48.4],[74.4,55.2]], seat:null },
+  // 라운지 · 분홍 안락의자
+  'lounge-pink':{ x:92.2, y:60.60, pose:'reading', room:'lounge', node:'lg3', via:[[94.2,63.4]],              seat:null },
+  // 라운지 · 초록 푸프(티테이블 앞)
+  'lounge-pouf':{ x:77.3, y:65.40, pose:'reading', room:'lounge', node:'lg1', via:[],                          seat:null },
   // 회의실 (타원 테이블 주변 스툴)
   'meet-n':       { x: 8.7, y:52.4, pose:'reading', room:'meet',   node:'mtL',  via:[] },
   'meet-n2':      { x: 8.5, y:49.2, pose:'writing', room:'meet',   node:'mtL',  via:[[6.6, 47.4]] },
@@ -709,11 +736,7 @@ const SPOTS = {
   'meet-e':       { x:20.0, y:55.8, pose:'reading', room:'meet',   node:'mtR',  via:[] },
   'meet-e2':      { x:20.4, y:52.9, pose:'writing', room:'meet',   node:'mtR',  via:[[22.6, 52.2]] },
   'meet-ne':      { x:19.6, y:49.0, pose:'reading', room:'meet',   node:'mtR',  via:[[22.2, 48.2]] },
-  'meet-s':       { x:19.9, y:63.4, pose:'reading', room:'meet',   node:'mtR',  via:[] },
-  // 라운지
-  'lounge-sofa':  { x:79.0, y:51.2, pose:'reading', room:'lounge', node:'lg2',  via:[[87.6, 49.4]] },
-  'lounge-pink':  { x:92.0, y:60.6, pose:'reading', room:'lounge', node:'lg3',  via:[] },
-  'lounge-stool': { x:89.0, y:66.2, pose:'idle',    room:'lounge', node:'lg2',  via:[] }
+  'meet-s':       { x:19.9, y:63.4, pose:'reading', room:'meet',   node:'mtR',  via:[] }
 };
 /* 앉은 자리 = 상판 뒷선 + 가릴 하체 높이만큼 아래로 (가려진 몸통 끝이 상판 선에 딱 맞게) */
 for (const k in SPOTS){
@@ -762,7 +785,7 @@ function bfs(from, to){
 const ASSISTANTS = [
   {
     id:'puri', name:'푸리', kind:'토끼', room:'hq', role:'총괄 · 일정과 우선순위',
-    ai:'ChatGPT', desk:'hq-desk',
+    ai:'ChatGPT', desk:'hq-round',
     hi:'무엇을 도와드릴까요?',
     persona:'너는 「보푸리숲 비서실」의 총괄 비서 "푸리"야. 사용자의 하루와 일정을 정리하고, 다른 비서들이 낸 결과를 모아 우선순위를 정하는 역할이야. 말투는 다정하고 차분한 존댓말이고 문장은 짧게 써.',
     workflow:'1) 오늘 꼭 끝낼 일 3가지(우선순위 순) 2) 오늘은 미뤄도 되는 일 3) 날짜가 정해진 마감·약속 4) 내가 직접 확인해야 할 것 — 이 순서로 정리해 줘. 모르는 건 추측하지 말고 "확인 필요"라고 표시해.',
@@ -770,8 +793,7 @@ const ASSISTANTS = [
   },
   {
     id:'dodam', name:'도담', kind:'보라곰', room:'plan', role:'기획과 글 구조',
-    ai:'ChatGPT', desk:'plan-desk',
-    hi:'기획은 저한테 맡겨 주세요!',
+    ai:'ChatGPT', desk:'plan-desk',    hi:'기획은 저한테 맡겨 주세요!',
     persona:'너는 「보푸리숲 비서실」 기획실의 "도담"이야. 콘텐츠 기획과 글 구조를 잡는 역할이고, 늘 실제로 쓸 수 있는 수준까지 구체적으로 제안해. 말투는 밝고 또박또박한 존댓말.',
     workflow:'1) 큰 방향 한 줄 2) 바로 쓸 수 있는 실행안 3~5개(각각 한 줄 설명) 3) 제목·소제목 후보 4) 예상 독자 반응과 주의할 점. 군더더기 없이 표처럼 정리해 줘.',
     quick:['블로그 글 2편 주제 뽑아 줘','이 주제로 글 구조 잡아 줘','제목 후보 5개 만들어 줘']
@@ -793,50 +815,50 @@ const ASSISTANTS = [
     quick:['이 정보 팩트체크 해 줘','공식 기준 찾아 줘','비교표로 정리해 줘']
   },
   {
-    id:'beyo', name:'베요', kind:'병아리', room:'lounge', role:'일정과 마감 알림',
+    id:'beyo', name:'삐요', kind:'병아리', room:'lounge', role:'일정과 마감 알림',
     ai:'ChatGPT', desk:'lounge-sofa',
     hi:'시간 됐어요, 챙겨 드릴게요!',
-    persona:'너는 「보푸리숲 비서실」 라운지의 "베요"야. 일정·마감·리마인더를 챙기는 역할이야. 지난 것과 남은 것을 나눠서 알려 주고, 놓치면 곤란한 것을 먼저 짚어 줘. 말투는 산뜻한 존댓말.',
+    persona:'너는 「보푸리숲 비서실」 라운지의 "삐요"야. 일정·마감·리마인더를 챙기는 역할이야. 지난 것과 남은 것을 나눠서 알려 주고, 놓치면 곤란한 것을 먼저 짚어 줘. 말투는 산뜻한 존댓말.',
     workflow:'1) 곧 닥치는 마감(날짜·요일) 2) 오늘 해 두면 좋은 준비 3) 잊기 쉬운 것 3가지. 날짜가 불확실하면 "날짜 확인 필요"라고 적어 줘.',
     quick:['이번 주 마감 정리해 줘','이번 달 큰 일정 챙겨 줘','알림 목록 만들어 줘']
   },
   {
-    id:'popo', name:'포포', kind:'펭귄', room:'data', role:'자료 정리와 요약',
+    id:'popo', name:'봉봉', kind:'펭귄', room:'data', role:'자료 정리와 요약',
     ai:'Claude', desk:'data-sub',
     hi:'자료 정리해 둘게요.',
-    persona:'너는 「보푸리숲 비서실」 자료실의 "포포"야. 긴 자료·링크·메모를 짧게 요약하고 쓰기 좋게 정리하는 역할이야. 빠뜨리면 안 되는 숫자와 조건은 그대로 남겨 줘.',
+    persona:'너는 「보푸리숲 비서실」 자료실의 "봉봉"이야. 긴 자료·링크·메모를 짧게 요약하고 쓰기 좋게 정리하는 역할이야. 빠뜨리면 안 되는 숫자와 조건은 그대로 남겨 줘.',
     workflow:'1) 세 줄 요약 2) 꼭 남겨야 할 숫자·조건 3) 내 글에 쓸 수 있는 문장 3개 4) 더 찾아볼 키워드. 객관적으로 정리해 줘.',
     quick:['이 내용 세 줄로 요약해 줘','글에 쓸 문장으로 뽑아 줘','키워드 정리해 줘']
   },
   {
-    id:'bami', name:'밤이', kind:'다람쥐', room:'create', role:'숏폼·클립 구성',
-    ai:'Claude', desk:'create-side',
+    id:'bami', name:'도토', kind:'다람쥐', room:'create', role:'숏폼·클립 구성',
+    ai:'Claude', desk:'hall-sw',
     hi:'컷 나눠 볼까요?',
-    persona:'너는 「보푸리숲 비서실」 창작실의 "밤이"야. 숏폼·클립·릴스 구성을 짜는 역할이야. 짧은 영상에 맞게 장면을 나누고 자막·훅을 제안해. 말투는 경쾌한 존댓말.',
+    persona:'너는 「보푸리숲 비서실」 창작실의 "도토"야. 숏폼·클립·릴스 구성을 짜는 역할이야. 짧은 영상에 맞게 장면을 나누고 자막·훅을 제안해. 말투는 경쾌한 존댓말.',
     workflow:'1) 3초 훅 문구 3개 2) 장면 나누기(초 단위, 화면에 뭐가 보일지) 3) 자막·나레이션 4) 마지막 한 줄. 실제로 찍을 수 있는 범위로 제안해 줘.',
     quick:['이 주제로 클립 구성 짜 줘','3초 훅 문구 만들어 줘','자막 뽑아 줘']
   },
   {
-    id:'yeoul', name:'여울', kind:'여우', room:'plan', role:'제목과 카피',
-    ai:'ChatGPT', desk:'plan-side',
+    id:'yeoul', name:'재이', kind:'여우', room:'plan', role:'제목과 카피',
+    ai:'ChatGPT', desk:'hall-se',
     hi:'제목부터 잡아 볼까요?',
-    persona:'너는 「보푸리숲 비서실」 기획실의 "여울"이야. 제목·카피·첫 문장을 뽑는 역할이야. 실제로 눌러 보고 싶게 쓰되 과장하거나 사실을 꾸미지는 마.',
+    persona:'너는 「보푸리숲 비서실」 기획실의 "재이"야. 제목·카피·첫 문장을 뽑는 역할이야. 실제로 눌러 보고 싶게 쓰되 과장하거나 사실을 꾸미지는 마.',
     workflow:'1) 제목 후보 7개(각각 왜 되는지 한 줄) 2) 가장 추천하는 2개와 이유 3) 첫 문장 후보 3개 4) 피해야 할 표현. 길이는 짧게.',
     quick:['제목 후보 뽑아 줘','첫 문장 다듬어 줘','카피 3개 만들어 줘']
   },
   {
-    id:'monggeul', name:'몽글', kind:'양', room:'lounge', role:'댓글·이웃 응대',
+    id:'monggeul', name:'루루', kind:'양', room:'lounge', role:'댓글·이웃 응대',
     ai:'ChatGPT', desk:'lounge-pink',
     hi:'답글 초안 써 드릴까요?',
-    persona:'너는 「보푸리숲 비서실」 라운지의 "몽글"이야. 블로그 댓글·이웃 응대 문장을 쓰는 역할이야. 정돈된 인사말이나 AI 같은 상투어 없이, 사람이 툭 남기는 짧은 구어체로 써 줘.',
+    persona:'너는 「보푸리숲 비서실」 라운지의 "루루"야. 블로그 댓글·이웃 응대 문장을 쓰는 역할이야. 정돈된 인사말이나 AI 같은 상투어 없이, 사람이 툭 남기는 짧은 구어체로 써 줘.',
     workflow:'1) 답글 초안 2~3개(각 1~2줄, 반말 구어체) 2) 어떤 댓글에 쓰면 좋은지 3) 피해야 할 말. 이모지는 과하지 않게.',
     quick:['이 댓글에 답글 초안 써 줘','고마운 댓글 답글 써 줘','문의 댓글 정중하게 답해 줘']
   },
   {
-    id:'bori', name:'보리', kind:'강아지', room:'hq', role:'할 일·장보기 목록',
-    ai:'ChatGPT', desk:'hq-south',
+    id:'bori', name:'몽구', kind:'강아지', room:'hq', role:'할 일·장보기 목록',
+    ai:'ChatGPT', desk:'lounge-pouf',
     hi:'목록으로 만들어 둘게요!',
-    persona:'너는 「보푸리숲 비서실」 지휘실의 "보리"야. 할 일·장보기·준비물을 빠짐없이 목록으로 만드는 역할이야. 아이와 함께 다닐 때를 늘 생각해서 현실적인 순서로 정리해 줘.',
+    persona:'너는 「보푸리숲 비서실」 지휘실의 "몽구"야. 할 일·장보기·준비물을 빠짐없이 목록으로 만드는 역할이야. 아이와 함께 다닐 때를 늘 생각해서 현실적인 순서로 정리해 줘.',
     workflow:'1) 체크리스트(□) 2) 순서와 이유 3) 빠뜨리기 쉬운 것 4) 예상 시간. 한 줄에 하나씩, 짧게.',
     quick:['장 볼 것 목록 만들어 줘','외출 준비물 체크리스트','여행 준비물 목록']
   }
@@ -954,30 +976,75 @@ const chars = {};   // id -> element
 const charState = {}; // id -> {x,y,path,seg,state,pose,where,dest,stayUntil,el}
 let rect = { w: 1670, h: 942 };
 let inMeeting = false;   // 회의 소집 중에는 각자 자리로 흩어지지 않아요
-function updateRect(){ const b = office.getBoundingClientRect(); rect = { w: b.width || 1670, h: b.height || 942 }; }
+function updateRect(){ rect = { w: office.offsetWidth || 1670, h: office.offsetHeight || 942 }; }
+
+/* ============================================================
+   3D 디오라마 — 시점 기울기 · 배경/캐릭터 시차 · 숨쉬는 움직임
+   ============================================================ */
+const stage = $('#stage');
+const reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+const tiltGo = { ax:0, ay:0, px:0, py:0 };   // 목표값
+const tiltNow = { ax:0, ay:0, px:0, py:0 };  // 현재값(부드럽게 따라감)
+function aimTilt(clientX, clientY){
+  const b = stage.getBoundingClientRect();
+  if (!b.width || !b.height) return;
+  const nx = Math.max(-1, Math.min(1, ((clientX - b.left) / b.width) * 2 - 1));
+  const ny = Math.max(-1, Math.min(1, ((clientY - b.top) / b.height) * 2 - 1));
+  tiltGo.ay = nx * 3.6;      // 좌우 rotateY (±3.6°)
+  tiltGo.ax = ny * -3.0;     // 앞뒤 rotateX (±3°)
+  tiltGo.px = nx * 8;        // 배경 시차
+  tiltGo.py = ny * 6;
+}
+function restTilt(){ tiltGo.ax = 0; tiltGo.ay = 0; tiltGo.px = 0; tiltGo.py = 0; }
+function bindTilt(){
+  if (!stage || !office) return;
+  stage.addEventListener('pointermove', e => aimTilt(e.clientX, e.clientY), { passive:true });
+  stage.addEventListener('pointerleave', restTilt);
+  stage.addEventListener('pointercancel', restTilt);
+  stage.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') restTilt(); });
+  stage.addEventListener('touchmove', e => { const t = e.touches[0]; if (t) aimTilt(t.clientX, t.clientY); }, { passive:true });
+  stage.addEventListener('touchend', restTilt);
+  stage.addEventListener('touchcancel', restTilt);
+}
+function updateTilt(t){
+  if (!stage || !office) return;
+  // 가벼운 호흡(살아 있는 느낌) — 움직임 ON + 모션 최소화 선호가 아닐 때만
+  const breathe = (typeof motionOn !== 'undefined' && motionOn && !reduceMotion) ? Math.sin(t / 2600) : 0;
+  const gax = tiltGo.ax + breathe * 0.5;
+  const gay = tiltGo.ay + breathe * 0.85;
+  const k = reduceMotion ? 1 : 0.08;
+  tiltNow.ax += (gax - tiltNow.ax) * k;
+  tiltNow.ay += (gay - tiltNow.ay) * k;
+  tiltNow.px += (tiltGo.px - tiltNow.px) * k;
+  tiltNow.py += (tiltGo.py - tiltNow.py) * k;
+  office.style.setProperty('--rx', tiltNow.ax.toFixed(2) + 'deg');
+  office.style.setProperty('--ry', tiltNow.ay.toFixed(2) + 'deg');
+  stage.style.setProperty('--cx', (tiltNow.px * 0.5).toFixed(2) + 'px');
+  stage.style.setProperty('--cy', (tiltNow.py * 0.4).toFixed(2) + 'px');
+  const bg = $('#mapBg');
+  if (bg) bg.style.transform = 'translate3d(' + (-tiltNow.px * 0.95).toFixed(2) + 'px,' + (-tiltNow.py * 0.7).toFixed(2) + 'px,0) scale(1.035)';
+}
 
 function buildMap(){
   $('#mapBg').src = ART.bg;
-  // 방 이름표
-  ROOMS.forEach(r => {
-    const b = document.createElement('button');
-    b.className = 'room-tag'; b.dataset.room = r.id;
-    b.style.left = r.label.x + '%'; b.style.top = r.label.y + '%';
-    b.innerHTML = `${r.icon} ${r.name}`;
-    b.title = r.id === 'meet' ? '회의실 — 눌러서 회의 안건 만들기' : `${r.name} — 눌러서 이 방 비서에게 지시`;
-    b.addEventListener('click', e => {
-      e.stopPropagation();
-      if (r.id === 'meet') switchView('meet'); else openRoom(r.id);
-    });
-    office.appendChild(b);
-  });
+  // 방 이름표는 없애고, 회의실 테이블만 보이지 않는 클릭 영역으로 남겨 둡니다.
+  const zone = document.createElement('button');
+  zone.type = 'button';
+  zone.className = 'room-zone'; zone.dataset.room = 'meet';
+  zone.style.left = '4.6%'; zone.style.top = '46.0%';
+  zone.style.width = '17.6%'; zone.style.height = '18.8%';
+  zone.title = '회의실 — 눌러서 회의 안건 만들기';
+  zone.setAttribute('aria-label', '회의실 열기');
+  zone.addEventListener('click', e => { e.stopPropagation(); switchView('meet'); });
+  office.appendChild(zone);
   // 캐릭터 — 각자 자기 자리에 물건에 맞는 포즈로 시작
   ASSISTANTS.forEach(a => {
     const s = SPOTS[a.desk];
     const el = document.createElement('div');
     el.className = 'char'; el.dataset.id = a.id; el.dataset.pose = s.pose;
     el.style.left = s.x + '%'; el.style.top = s.y + '%';
-    el.innerHTML = `<div class="body"><img src="${ART[a.id + '_' + s.pose]}" alt="${a.name}" draggable="false"></div>
+    el.style.setProperty('--ds', depthScale(s.y).toFixed(3));
+    el.innerHTML = `<div class="sh"></div><div class="body"><img src="${ART[a.id + '_' + s.pose]}" alt="${a.name}" draggable="false"></div>
       <div class="bubble">${esc(a.hi)}</div>
       <div class="tag">${esc(a.name)}</div>`;
     el.title = `${a.name} · ${ROOM[a.room].name} · ${a.role}`;
@@ -989,7 +1056,8 @@ function buildMap(){
       x: s.x, y: s.y, path: [], seg: 0, state: 'stay', pose: s.pose,
       where: { type:'spot', key: a.desk }, dest: null, claim: null,
       stayUntil: performance.now() + 7000 + Math.random() * 16000,
-      walking: false, dir: 1, el
+      walking: false, dir: 1, el,
+      jx: (Math.random() * 2 - 1) * 1.2, jy: (Math.random() * 2 - 1) * 0.9
     };
   });
 }
@@ -1025,6 +1093,7 @@ function applyClip(id){
   const px = Math.round(c * h);
   const v = px > 0 ? 'inset(0 0 ' + px + 'px 0)' : '';
   if (img.style.clipPath !== v) img.style.clipPath = v;
+  st.el.classList.toggle('seated', seated);
 }
 function applyAllClips(){ for (const id in charState) applyClip(id); }
 
@@ -1126,6 +1195,7 @@ function chooseNext(id){
 let lastT = 0;
 function loop(t){
   const dt = Math.min(0.05, (t - lastT) / 1000 || 0); lastT = t;
+  updateTilt(t);
   if (motionOn){
     const speed = 118 * (rect.w / 1670); // px/sec, 지도 크기에 맞춰 조절
     for (const id in charState){
@@ -1150,10 +1220,13 @@ function loop(t){
       let remain = speed * dt;
       while (remain > 0.0001 && st.seg < st.path.length){
         const tp = st.path[st.seg];
-        const dx = (tp[0] - st.x) / 100 * rect.w, dy = (tp[1] - st.y) / 100 * rect.h;
+        const last = st.seg >= st.path.length - 1;
+        const tx = last ? tp[0] : tp[0] + (st.jx || 0);
+        const ty = last ? tp[1] : tp[1] + (st.jy || 0);
+        const dx = (tx - st.x) / 100 * rect.w, dy = (ty - st.y) / 100 * rect.h;
         const dist = Math.hypot(dx, dy);
         if (dist < 0.4){
-          st.x = tp[0]; st.y = tp[1]; st.seg++;
+          st.x = tx; st.y = ty; st.seg++;
           // 경유지에 도착하면 가끔 잠깐 서서 쉬었다 가기 (idle ↔ walk 교차)
           if (st.seg < st.path.length && Math.random() < 0.18){
             st.state = 'pause'; st.resumeAt = t + 620 + Math.random() * 900;
@@ -1167,7 +1240,7 @@ function loop(t){
         st.y += (step * dy / dist) / rect.h * 100;
         setDir(id, dx >= 0 ? 1 : -1);
         remain -= step;
-        if (step >= dist - 0.001){ st.x = tp[0]; st.y = tp[1]; st.seg++; }
+        if (step >= dist - 0.001){ st.x = tx; st.y = ty; st.seg++; }
       }
       if (st.state === 'walk' && st.seg >= st.path.length) arrive(id);
     }
@@ -1177,6 +1250,8 @@ function loop(t){
     st.el.style.left = st.x + '%';
     st.el.style.top = st.y + '%';
     st.el.style.zIndex = String(3 + Math.round(st.y / 9));
+    const ds = depthScale(st.y).toFixed(3);
+    if (st._ds !== ds){ st._ds = ds; st.el.style.setProperty('--ds', ds); }
   }
   requestAnimationFrame(loop);
 }
@@ -1219,11 +1294,11 @@ function callMeeting(){
 }
 function dismissMeeting(){
   setMeetUI(false);
-  ASSISTANTS.forEach(a => {
+  ASSISTANTS.forEach((a, i) => {
     const st = charState[a.id];
     st.meetIdx = 0;
     st.afterWalk = null;
-    goTo(a.id, 'spot', a.desk);
+    setTimeout(() => goTo(a.id, 'spot', a.desk), i * 220);
   });
   toast('🚪 회의 해산 — 각자 자리로 돌아가요');
 }
@@ -1262,7 +1337,7 @@ function openChar(id, greet){
   const a = A[id]; if (!a) return;
   current = id;
   $$('.char').forEach(el => el.classList.toggle('sel', el.dataset.id === id));
-  $$('.room-tag').forEach(el => el.classList.toggle('on', el.dataset.room === a.room));
+  $$('.room-zone').forEach(el => el.classList.toggle('on', el.dataset.room === a.room));
   $('#orderEmpty').hidden = true;
   $('#orderInner').hidden = false;
   $('#ordAva').src = ART[id + '_idle'];
@@ -2081,7 +2156,7 @@ $$('#sideSeg button').forEach(b => b.addEventListener('click', () => {
 }));
 office.addEventListener('click', () => {
   $$('.char').forEach(el => el.classList.remove('sel'));
-  $$('.room-tag').forEach(el => el.classList.remove('on'));
+  $$('.room-zone').forEach(el => el.classList.remove('on'));
 });
 
 /* ============================================================
@@ -2090,6 +2165,7 @@ office.addEventListener('click', () => {
 $('#todayStr').textContent = todayLabel();
 $('#lockIco').src = ART.puri_idle;
 buildMap();
+bindTilt();
 setMotion(motionOn);
 renderCounts(); renderWork(); renderTeam(); renderMeetChips(); renderCfg();
 renderChat(); renderChatQuick(); renderShelf(); chatSyncLabel();
