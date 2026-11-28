@@ -641,7 +641,8 @@ body.locked #lock{display:grid}
       <p class="small" style="margin-top:12px">
         · 키는 이 브라우저(localStorage)에만 저장되고 어디에도 보내지 않아요. 다만 이 파일을 남에게 보내면 키도 함께 가지니 주의해 주세요.<br>
         · 브라우저에서 직접 호출하는 방식이라 제공사가 막아 두면 오류가 날 수 있어요. 그때는 프롬프트 복사 방식으로 쓰시면 돼요.<br>
-        · 키는 종량제라 쓰신 만큼 요금이 나가요.
+        · 키는 종량제라 쓰신 만큼 요금이 나가요.<br>
+        · 캐릭터별 담당 AI 이름과 바로가기 링크는 🐾 비서현황 카드의 <b>⚙ AI·링크</b>에서 바꿀 수 있어요.
       </p>
     </div>
 
@@ -1474,6 +1475,10 @@ function openChar(id, greet){
   const jump = urlOf(id);
   const jumpBtn = $('#ordOpen');
   if (jumpBtn){ jumpBtn.hidden = !jump; jumpBtn.dataset.url = jump; }
+  // 피클(지휘자)처럼 특정 AI 서비스가 아닌 친구는, 바로가기 링크가 없으면 ChatGPT/Claude 열기 버튼을 감춰요
+  const provBtnsOff = provOf(id) === 'none' && !jump;
+  $('#ordChatgpt').hidden = provBtnsOff;
+  $('#ordClaude').hidden = provBtnsOff;
   $('#ordAnswer').hidden = true; $('#ordAnswer').textContent = '';
   updatePreview();
   refreshAskButton();
